@@ -66,6 +66,21 @@ Workers; o projeto não possui atualmente uma imagem Docker própria para o fron
 `mock-central.js` usa o módulo HTTP nativo do Node.js. Ele fornece respostas fixas para os cenários do case e
 simula o processamento assíncrono das operações.
 
+## Bibliotecas e justificativas
+
+| Biblioteca/tecnologia | Uso e justificativa |
+|---|---|
+| React e TypeScript | Construção da interface em componentes e tipagem dos dados do fluxo. |
+| TanStack Start e TanStack Router | Estrutura da aplicação e navegação entre as rotas. |
+| Vite | Servidor de desenvolvimento e ferramenta de build do frontend. |
+| Tailwind CSS, Radix UI e Lucide React | Estilização, componentes acessíveis e ícones da interface. |
+| Vitest e Testing Library | Testes de componentes e fluxos do frontend em ambiente DOM. |
+| Spring Boot MVC | Implementação da API REST Java no modelo síncrono do projeto. |
+| Spring Data JPA e PostgreSQL | Persistência relacional das autorizações, parcelas e operações. |
+| Bean Validation | Validação declarativa dos dados recebidos pela API. |
+| Spring `RestClient` | Comunicação HTTP com a Central, mantendo a integração isolada e compatível com Spring MVC. |
+| JUnit, Mockito, MockMvc e `MockRestServiceServer` | Testes de serviços, controllers e integração HTTP sem depender do simulador real. |
+
 ## Fluxo funcional
 
 1. **Autorização:** a interface exige que o usuário marque o consentimento. O backend solicita uma autorização à
@@ -306,7 +321,7 @@ As respostas seguem o formato `{ "erro": "...", "codigo": "..." }`.
 | `503` | `CENTRAL_INDISPONIVEL` | Falha de comunicação ou indisponibilidade da Central |
 | `500` | `ERRO_INTERNO` | Erro inesperado, com mensagem genérica ao cliente |
 
-## Decisões e comportamento
+## Decisões técnicas e comportamento
 
 - A integração com a Central fica isolada em `CentralConvenioClient`; serviços de domínio não montam chamadas HTTP
   diretamente nos controllers.
@@ -345,10 +360,26 @@ npm.cmd run build
 O build gera a aplicação Nitro em `.output/`, no formato de módulo Cloudflare configurado no projeto. Para
 produção, use o fluxo de deploy do Nitro/Wrangler descrito na documentação do frontend.
 
-## Limitações e próximos passos
+## Uso de inteligência artificial
+
+Ferramentas de IA foram usadas como apoio à exploração do código, implementação, elaboração de testes e documentação.
+Usei o Claude Code para analisar o documento do desafio e criar o [`TASKS.md`](./TASKS.md) com as tarefas necessárias.
+Depois, usei esse arquivo como roteiro e executei as tarefas para desenvolver o backend e o frontend. A IA também
+apoiou a implementação, a elaboração de testes e a documentação. As decisões técnicas foram avaliadas durante o
+desenvolvimento, e o código e os testes foram verificados antes de considerar as alterações concluídas. Os READMEs
+específicos do [backend](./solution-backend/README.md) e do [frontend](./solution-react/README.md) detalham esse uso.
+
+## O que ficou de fora por falta de tempo e próximos passos
+
+A prioridade foi concluir e testar o fluxo principal de ponta a ponta. Os itens abaixo são limitações desta entrega
+e evoluções que eu faria em seguida:
 
 - **Idempotência incompleta:** o frontend gera e envia o header `Idempotency-Key`, mas o backend ainda não o lê nem
   deduplica solicitações. O bloqueio de submissão simultânea no navegador é apenas proteção de interface.
+- **Ampliar observabilidade e cobertura de erros:** o tratamento básico já está implementado para validação, regras
+  de negócio, falhas de comunicação com a Central e erros inesperados, com respostas padronizadas. Como próximo
+  passo, ampliaria os testes para outros erros de entrada e integração e adicionaria logs estruturados e correlação
+  de requisições.
 - **Consentimento não persistido:** a interface exige a marcação do checkbox, mas o contrato atual da API não
   recebe esse valor; a autorização registrada representa o opt-in técnico solicitado ao simulador.
 - **Sem autenticação/autorização de usuário:** a API é aberta no ambiente demonstrativo, sem identidade ou controle
